@@ -258,3 +258,15 @@ test('openPackageFor: aluno isento ou sem matrícula ativa não abre o pacote e 
   assert.equal(opened.length, 0);
   assert.match(dom.$('af-notice').textContent, /matrícula ativa e sem isenção/);
 });
+
+test('troca de visão avisa a rota; setView aplica sem avisar de novo', async () => {
+  const dom = createDom();
+  const views = [];
+  const af = createAlunoFull({ doc: dom.doc, api: { call: async () => ok(DATA()) }, onView: (v) => views.push(v) });
+  af.activate();
+  dom.click('af-view-families');
+  assert.deepEqual(views, ['families']);
+  af.setView('grid');
+  assert.deepEqual(views, ['families']);
+  assert.equal(dom.$('af-view-grid').getAttribute('aria-pressed'), 'true');
+});

@@ -4,7 +4,7 @@
 // A aba só aparece para o Administrador, mas quem decide é o servidor (nega os demais perfis e valida tudo de novo).
 // Cobranças já geradas não mudam ao editar o valor: o painel avisa que vale para as próximas.
 
-import { monthChoices, fullLabel, todayIso } from './month-select.js?v=7c069578be';
+import { monthChoices, fullLabel, todayIso } from './month-select.js?v=b931959955';
 
 const PARTS = ['af-loading', 'af-error', 'af-empty', 'af-ready'];
 const AUTH_CODES = Object.freeze({ NAO_AUTENTICADO: true, ACESSO_NEGADO: true });
@@ -23,7 +23,7 @@ const SAVE_ERROR = 'Não foi possível salvar. Tente novamente.';
 /** "2027-01" -> "01/2027"; vazio -> "—". */
 const paidUntil = (v) => (/^\d{4}-\d{2}$/.test(v) ? v.slice(5) + '/' + v.slice(0, 4) : '—');
 
-export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTable = null, openStudent = () => {}, openPackage = () => {}, closePackage = () => {}, quadro = { activate() {}, reset() {} }, notify = () => {}, initialView = 'families' }) {
+export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTable = null, openStudent = () => {}, openPackage = () => {}, closePackage = () => {}, quadro = { activate() {}, reset() {} }, notify = () => {}, initialView = 'families', onView = () => {} }) {
   const $ = (id) => doc.getElementById(id);
   const inicio = initialView === 'grid' ? 'grid' : 'families';
   let loaded = false;
@@ -486,6 +486,14 @@ export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTabl
     if (view === 'grid' && quadro.activate) quadro.activate();
   }
 
+  /** Mostra uma visão (clique ou voltar do navegador). */
+  function setView(next) {
+    if (next === 'list' && !table) return;
+    view = next;
+    applyView();
+    if (view === 'grid' && loaded && quadro.activate) quadro.activate();
+  }
+
   /** Abre o painel de pacote direto de um aluno (atalho da busca). */
   async function openPackageFor(studentId) {
     loaded = true;
@@ -536,9 +544,9 @@ export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTabl
     show('af-loading');
   }
 
-  $('af-view-families').addEventListener('click', () => { view = 'families'; applyView(); });
-  $('af-view-list').addEventListener('click', () => { if (table) { view = 'list'; applyView(); } });
-  $('af-view-grid').addEventListener('click', () => { view = 'grid'; applyView(); quadro.activate(); });
+  $('af-view-families').addEventListener('click', () => { setView('families'); onView('families'); });
+  $('af-view-list').addEventListener('click', () => { if (table) { setView('list'); onView('list'); } });
+  $('af-view-grid').addEventListener('click', () => { setView('grid'); onView('grid'); });
   $('af-q').addEventListener('input', () => { if (data) renderFamilies(); });
   $('af-refresh').addEventListener('click', () => { loaded = true; setNotice(''); load(); if (view === 'grid' && quadro.load) quadro.load(); });
   $('af-form').addEventListener('submit', submit);
@@ -563,5 +571,5 @@ export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTabl
   table = buildTable();
   applyView();
 
-  return { activate, reset, refresh, openPackageFor };
+  return { activate, reset, refresh, openPackageFor, setView };
 }

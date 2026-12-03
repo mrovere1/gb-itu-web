@@ -29,7 +29,7 @@ test('nav: push não repete a mesma rota; âncoras da página não disparam o vo
   let onpop;
   const win = {
     location: { hash: '#/inicio' },
-    history: { pushState: (s, t, h) => { log.push(['push', h]); win.location.hash = h; }, replaceState: (s, t, h) => { log.push(['replace', h]); win.location.hash = h; } },
+    history: { state: null, pushState: (s, t, h) => { log.push(['push', h]); win.location.hash = h; }, replaceState: (s, t, h) => { log.push(['replace', h]); win.location.hash = h; } },
     addEventListener: (ev, fn) => { onpop = fn; },
   };
   const nav = createNav(win);
@@ -56,6 +56,7 @@ function setup({ hash = '#/inicio', perfil = 'Administrador', overlay = () => fa
     current: () => parseRoute(stack[stack.length - 1]),
     push: (r) => { if (formatRoute(r) !== stack[stack.length - 1]) stack.push(formatRoute(r)); },
     replace: (r) => { stack[stack.length - 1] = formatRoute(r); },
+    restore: (r) => stack.push(formatRoute(r)),
     onPop: (fn) => { pop = fn; },
   };
   let onUser;

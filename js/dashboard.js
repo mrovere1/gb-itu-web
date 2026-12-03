@@ -1,7 +1,7 @@
 // Painel inicial. Texto do servidor entra sempre por textContent. Não importa nada: recebe doc e api por injeção.
 
-import { createAdminDashboard } from './dashboard-admin.js?v=7c069578be';
-import { createMonthSelect } from './month-select.js?v=7c069578be';
+import { createAdminDashboard } from './dashboard-admin.js?v=b931959955';
+import { createMonthSelect } from './month-select.js?v=b931959955';
 
 const PARTS = ['dash-loading', 'dash-error', 'dash-ready'];
 const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

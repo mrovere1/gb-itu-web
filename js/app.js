@@ -19,7 +19,8 @@ const PAGAMENTO_PERFIS = ['Administrador', 'Financeiro']; // vitrine da ação r
 const TABS = [['dashboard', 'tab-dashboard', 'view-dashboard'], ['students', 'tab-students', 'view-students'], ['mensalidades', 'tab-mensalidades', 'view-mensalidades'], ['alunofull', 'tab-alunofull', 'view-alunofull']];
 
 export function createApp({ doc, auth, api, dashboard, students, mensalidades = { activate() {}, reset() {}, openWith() {} }, alunofull = { activate() {}, reset() {} }, restoreSession = false,
-  nav = { current: () => ({ tab: 'dashboard' }), push() {}, replace() {}, onPop() {} }, closeOverlay = () => false }) {
+  nav = { current: () => ({ tab: 'dashboard' }), push() {}, replace() {}, onPop() {} }, closeOverlay = () => false, notify = () => {},
+  setTimer = (fn, ms) => globalThis.setTimeout(fn, ms), clearTimer = (id) => globalThis.clearTimeout(id) }) {
   const $ = (id) => doc.getElementById(id);
   let perfil = '';            // perfil da sessão (só vitrine: quem autoriza é o servidor)
   let busy = false;           // login em andamento
@@ -53,9 +54,21 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     });
   }
 
+  let exitTimer = null;       // janela de "voltar de novo para sair"
+
+  function cancelExit() {
+    if (exitTimer !== null) { clearTimer(exitTimer); exitTimer = null; }
+  }
+
+  /** A guarda só é criada depois de um toque: navegadores ignoram no voltar as entradas criadas sem gesto. */
+  function armGuard() {
+    if (inApp && exitTimer === null && nav.guard) nav.guard(route);
+  }
+
   function setRoute(next, replace) {
     route = next;
     if (!inApp) return;
+    cancelExit();
     if (replace) nav.replace(next);
     else nav.push(next);
   }
@@ -117,13 +130,26 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
       else if (students.showList) students.showList();
       else students.activate();
     } else if (next.tab === 'mensalidades' && next.comp && mensalidades.showMonth) mensalidades.showMonth(next.comp);
+    else if (next.tab === 'alunofull' && alunofull.setView) { alunofull.setView(next.view || 'grid'); activateTab(next.tab); }
     else activateTab(next.tab);
   }
 
-  function onPop() {
+  function onPop(info) {
     if (!inApp) return;
-    if (closeOverlay()) { nav.push(route); return; } // voltar com janela aberta: só fecha a janela
+    cancelExit();
+    const restore = nav.restore || nav.push;
+    if (closeOverlay()) { restore(route); return; } // voltar com algo aberto: só fecha
+    if (info && info.atExit) {
+      notify('Toque em voltar de novo para sair.');
+      exitTimer = setTimer(() => { exitTimer = null; if (inApp) restore(route); }, 2500);
+      return;
+    }
     applyRoute(nav.current());
+  }
+
+  /** O Financeiro por aluno avisa quando a pessoa troca de visão. */
+  function viewRoute(view) {
+    if (tab === 'alunofull') setRoute({ tab: 'alunofull', view });
   }
 
   function showLogin(message) {
@@ -146,6 +172,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
   function toLogin() {
     generation += 1;
     inApp = false;
+    cancelExit();
     $('login-reset').hidden = true;
     signedIn = false;
     perfil = '';
@@ -345,12 +372,13 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     $('session-logout').addEventListener('click', onLogout);
     $('session-retry').addEventListener('click', () => { loadSession(); });
     nav.onPop(onPop);
+    doc.addEventListener('pointerdown', armGuard);
     auth.start(handleUser);
     if (typeof window !== 'undefined' && window.__gbBootOk) window.__gbBootOk(); // desarma a tela de erro de carregamento
   }
 
   return {
-    start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, openPackageFor, studentRoute, monthRoute,
+    start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, openPackageFor, studentRoute, monthRoute, viewRoute,
     canRegisterPayment, canRegisterPackage: () => ALUNOFULL_PERFIS.includes(perfil),
   };
 }
