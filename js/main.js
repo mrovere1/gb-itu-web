@@ -1,19 +1,21 @@
 // Liga as peças ao navegador. Único arquivo (com api.js) que menciona fetch.
-import { CONFIG } from './config.js?v=8e968a628c';
-import { loadFirebase } from './firebase.js?v=8e968a628c';
-import { createApi } from './api.js?v=8e968a628c';
-import { createAuth } from './auth.js?v=8e968a628c';
-import { createDashboard } from './dashboard.js?v=8e968a628c';
-import { createStudentForm } from './student-form.js?v=8e968a628c';
-import { createStudents } from './students.js?v=8e968a628c';
-import { createMensalidades } from './mensalidades.js?v=8e968a628c';
-import { createAlunoFull } from './alunofull.js?v=8e968a628c';
-import { createPacote } from './pacote.js?v=8e968a628c';
-import { createQuadro } from './quadro.js?v=8e968a628c';
-import { createDataTable } from './data-table.js?v=8e968a628c';
-import { createToast } from './toast.js?v=8e968a628c';
-import { createGlobalSearch } from './global-search.js?v=8e968a628c';
-import { createApp } from './app.js?v=8e968a628c';
+import { CONFIG } from './config.js?v=7c069578be';
+import { loadFirebase } from './firebase.js?v=7c069578be';
+import { createApi } from './api.js?v=7c069578be';
+import { createAuth } from './auth.js?v=7c069578be';
+import { createDashboard } from './dashboard.js?v=7c069578be';
+import { createStudentForm } from './student-form.js?v=7c069578be';
+import { createStudents } from './students.js?v=7c069578be';
+import { createMensalidades } from './mensalidades.js?v=7c069578be';
+import { createAlunoFull } from './alunofull.js?v=7c069578be';
+import { createPacote } from './pacote.js?v=7c069578be';
+import { createQuadro } from './quadro.js?v=7c069578be';
+import { createDataTable } from './data-table.js?v=7c069578be';
+import { createToast } from './toast.js?v=7c069578be';
+import { createGlobalSearch } from './global-search.js?v=7c069578be';
+import { createNav } from './router.js?v=7c069578be';
+import { wireDisclosure } from './disclosure.js?v=7c069578be';
+import { createApp } from './app.js?v=7c069578be';
 
 const firebase = loadFirebase(CONFIG.firebase);
 let app = null;
@@ -80,6 +82,7 @@ const dashboard = createDashboard({
   download,
 });
 const students = createStudents({
+  onRoute: (id) => app.studentRoute(id),
   doc: document,
   api,
   createForm: createStudentForm,
@@ -87,6 +90,7 @@ const students = createStudents({
   createTable,
 });
 const mensalidades = createMensalidades({
+  onMonth: (comp) => app.monthRoute(comp),
   doc: document,
   api,
   onAuthFailure: (code) => app.onAuthFailure(code),
@@ -132,6 +136,14 @@ alunofull = createAlunoFull({
   notify,
   initialView: 'grid',
 });
+// Voltar do celular com uma janela aberta: fecha a janela (o mesmo que Escape).
+const OVERLAYS = ['search', 'mens-dialog', 'mens-cell', 'af-dialog', 'pk-dialog', 'qd-cell'];
+function closeOverlay() {
+  if (!OVERLAYS.some((id) => !document.getElementById(id).hidden)) return false;
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+  return true;
+}
+wireDisclosure(document, [['mens-more-toggle', ['mens-more-opts']], ['mens-totals-toggle', ['mens-totals']], ['qd-extras-toggle', ['qd-extras', 'qd-legend']]]);
 app = createApp({
   doc: document,
   auth,
@@ -141,6 +153,8 @@ app = createApp({
   mensalidades,
   alunofull,
   restoreSession: remember.get(),
+  nav: createNav(window),
+  closeOverlay,
 });
 createGlobalSearch({
   doc: document,
@@ -148,6 +162,8 @@ createGlobalSearch({
   openStudent: (id) => app.openStudent(id),
   openMensalidades: (f) => app.openMensalidade(f),
   hasPay: () => app.canRegisterPayment(),
+  openPackage: (id) => app.openPackageFor(id),
+  hasPackage: () => app.canRegisterPackage(),
   onAuthFailure: (code) => app.onAuthFailure(code),
 });
 app.start();

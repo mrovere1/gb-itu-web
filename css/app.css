@@ -329,7 +329,7 @@ button.kpi:hover .kpi-open, button.kpi:focus-visible .kpi-open { text-decoration
 
 @media (max-width: 800px) {
   .dash-cols { grid-template-columns: 1fr; }
-  .rev-body { grid-template-columns: 1fr; }
+  .rev-body { grid-template-columns: minmax(0, 1fr); }
   .ws-board { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
 }
 @media (max-width: 480px) {
@@ -527,3 +527,35 @@ button.qd-vazio:hover { background: var(--tint); }
 .qd-student-link { background: transparent; border: 0; padding: 0; min-height: 0; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; border-radius: 2px; }
 .qd-student-link:hover { background: transparent; color: var(--red-dark); text-decoration: underline; }
 .qd-student-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+
+/* ---------- Celular ---------- */
+.more-toggle { display: none; }
+.filters-extra { display: contents; }
+.mens-actions .mens-more-box { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.mens-actions .mens-more-box[hidden] { display: none; }
+.mens-actions .danger { color: var(--red-dark); border-color: var(--red-dark); }
+#home-generation p { margin: 0 0 8px; }
+#home-generation p:last-child { margin: 0; }
+
+@media (max-width: 860px) {
+  #open-search-top { margin-left: auto; }
+  .btn-xs, .btn-soft, .ws-card-actions button, .chip-btn { min-height: 40px; }
+  .more-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .collapsible:not([data-open="true"]) { display: none; }
+  .filters-extra[data-open="true"] { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+  #mens-totals-toggle { margin-bottom: 12px; }
+  .mens-actions { width: 100%; justify-content: space-between; row-gap: 8px; }
+  .mens-actions .mens-pay { flex: 1 1 100%; }
+  .mens-actions .mens-more { margin-left: auto; }
+  .total-prev { display: none; }
+}
+
+@media (max-width: 480px) {
+  .rev-chips { margin-left: 0; margin-right: 0; gap: 2px; }
+  .rev-chips li > * { font-size: .68rem; padding-left: 3px; padding-right: 3px; }
+  .qd-table .qd-name { min-width: 110px; max-width: 110px; font-size: .8rem; }
+  .qd-sub { display: none; }
+  .qd-table th, .qd-table td { padding-left: 4px; padding-right: 4px; }
+  .qd-table .qd-cell { min-width: 58px; min-height: 40px; padding-left: 3px; padding-right: 3px; font-size: .7rem; }
+}

@@ -30,9 +30,11 @@ function setup(respond = () => ok(LIST())) {
   const api = { call: async (acao, args) => { calls.push({ acao, args }); return respond(acao, args, calls.length); } };
   const mens = createMensalidades({ doc: dom.doc, api, onAuthFailure: (c) => auth.push(c) });
   const rows = () => dom.$('mens-list').children;
-  const buttons = (i = 0) => rows()[i].children[0].children[3].children;
+  const actionsBox = (i = 0) => rows()[i].children[0].children[3];
+  // botões na ordem de exibição: o principal e, depois, os de dentro do menu "Mais"
+  const buttons = (i = 0) => actionsBox(i).children.flatMap((c) => (c.className === 'mens-more-box' ? c.children : c.className === 'secondary mens-more' ? [] : [c]));
   const press = (key) => (dom.docListeners.keydown || []).forEach((fn) => fn({ key }));
-  return { dom, calls, auth, mens, rows, buttons, press };
+  return { dom, calls, auth, mens, rows, buttons, actionsBox, press };
 }
 const texts = (node) => [node._t, ...(node.children || []).flatMap(texts)].filter(Boolean);
 const allText = (node) => texts(node).join(' | ');
@@ -911,4 +913,52 @@ test('timeout em ação financeira: fecha a janela, avisa que pode ter sido conc
   assert.equal(dom.$('mens-notice').hidden, false);
   assert.deepEqual(notes.map((n) => n[1]), ['error']);
   assert.ok(calls.filter((a) => a === 'mensalidades.listar').length >= 2);
+});
+
+// ---------- celular: ação principal separada das demais ----------
+test('cartão: "Registrar pagamento" é o botão principal; Vencimento e Cancelar ficam no menu "Mais", fechado', async () => {
+  const s = setup();
+  await s.mens.openWith({});
+  const [pay, more, box] = s.actionsBox().children;
+  assert.equal(pay.textContent, 'Registrar pagamento');
+  assert.match(pay.className, /mens-pay/);
+  assert.equal(more.textContent, 'Mais ▾');
+  assert.equal(more.getAttribute('aria-expanded'), 'false');
+  assert.equal(box.hidden, true);
+  assert.deepEqual(box.children.map((b) => b.textContent), ['Vencimento', 'Cancelar']);
+  assert.match(box.children[1].className, /danger/);
+  assert.doesNotMatch(box.children[0].className, /danger/);
+});
+
+test('menu "Mais": abre, fecha com Escape devolvendo o foco; sem ações secundárias não há menu', async () => {
+  const s = setup();
+  await s.mens.openWith({});
+  const [, more, box] = s.actionsBox().children;
+  more.listeners.click();
+  assert.equal(box.hidden, false);
+  assert.equal(more.getAttribute('aria-expanded'), 'true');
+  box.listeners.keydown({ key: 'Escape' });
+  assert.equal(box.hidden, true);
+  assert.equal(more.getAttribute('aria-expanded'), 'false');
+  assert.equal(more.focused, 1);
+  const so = setup(() => ok(LIST([item({ acoes: { registrar: true } })])));
+  await so.mens.openWith({});
+  assert.equal(so.actionsBox().children.length, 1);
+});
+
+test('avisa o mês mostrado (só quando é um mês) para a URL', async () => {
+  const dom = createDom();
+  const months = [];
+  const mens = createMensalidades({ doc: dom.doc, api: { call: async () => ok(LIST()) }, onMonth: (m) => months.push(m) });
+  await mens.openWith({ competencia: '2026-09' });
+  assert.deepEqual(months, ['2026-09']);
+});
+
+test('voltar do navegador: showMonth só recarrega quando o mês muda', async () => {
+  const s = setup();
+  await s.mens.openWith({ competencia: '2026-09' });
+  s.mens.showMonth('2026-09');
+  assert.equal(s.calls.length, 1);
+  s.mens.showMonth('2026-08');
+  assert.deepEqual(s.calls[1].args[0].competencias, ['2026-08']);
 });

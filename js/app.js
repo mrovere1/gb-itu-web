@@ -18,13 +18,17 @@ const ALUNOFULL_PERFIS = ['Administrador'];   // só a vitrine: o servidor é qu
 const PAGAMENTO_PERFIS = ['Administrador', 'Financeiro']; // vitrine da ação rápida; o servidor autoriza
 const TABS = [['dashboard', 'tab-dashboard', 'view-dashboard'], ['students', 'tab-students', 'view-students'], ['mensalidades', 'tab-mensalidades', 'view-mensalidades'], ['alunofull', 'tab-alunofull', 'view-alunofull']];
 
-export function createApp({ doc, auth, api, dashboard, students, mensalidades = { activate() {}, reset() {}, openWith() {} }, alunofull = { activate() {}, reset() {} }, restoreSession = false }) {
+export function createApp({ doc, auth, api, dashboard, students, mensalidades = { activate() {}, reset() {}, openWith() {} }, alunofull = { activate() {}, reset() {} }, restoreSession = false,
+  nav = { current: () => ({ tab: 'dashboard' }), push() {}, replace() {}, onPop() {} }, closeOverlay = () => false }) {
   const $ = (id) => doc.getElementById(id);
   let perfil = '';            // perfil da sessão (só vitrine: quem autoriza é o servidor)
   let busy = false;           // login em andamento
   let signedIn = false;       // já há usuário do Firebase (evita carregar a sessão duas vezes)
   let generation = 0;         // invalida respostas de sessões que já terminaram
   let pendingMessage = '';    // aviso a mostrar quando voltar ao login
+  let tab = 'dashboard';      // aba na tela
+  let inApp = false;          // sistema aberto: só então a URL é escrita (o login não apaga a rota pedida)
+  let route = { tab: 'dashboard' };
 
   function show(view) {
     VIEWS.forEach((v) => { $(v).hidden = v !== view; });
@@ -39,28 +43,87 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     else if (focus) $('nav-toggle').focus();
   }
 
-  function showTab(view) {
+  function revealTab(view) {
+    tab = view;
     setNav(false, false);
     TABS.forEach(([name, tabId, viewId]) => {
       $(viewId).hidden = name !== view;
       if (name === view) $(tabId).setAttribute('aria-current', 'page');
       else $(tabId).removeAttribute('aria-current');
     });
+  }
+
+  function setRoute(next, replace) {
+    route = next;
+    if (!inApp) return;
+    if (replace) nav.replace(next);
+    else nav.push(next);
+  }
+
+  function activateTab(view) {
     if (view === 'students') students.activate();
     if (view === 'mensalidades') mensalidades.activate();
     if (view === 'alunofull') alunofull.activate();
   }
 
+  function showTab(view) {
+    revealTab(view);
+    setRoute({ tab: view });
+    activateTab(view);
+  }
+
   /** Abre o cadastro de um aluno a partir do painel. */
   function openStudent(id) {
     students.open(id);
-    showTab('students');
+    revealTab('students');
+    setRoute({ tab: 'students', id });
   }
 
-  /** Abre a aba Mensalidades já filtrada (vindo da área de trabalho do painel). */
+  /** Abre a aba Mensalidades já filtrada (vindo da área de trabalho do painel). Só o mês vai para a URL. */
   function openMensalidade(filters) {
     mensalidades.openWith(filters);
-    showTab('mensalidades');
+    revealTab('mensalidades');
+    setRoute({ tab: 'mensalidades', comp: (filters && filters.competencia) || '' });
+  }
+
+  /** Abre o painel de pacote de um aluno (atalho da busca). */
+  function openPackageFor(id) {
+    alunofull.openPackageFor(id);
+    revealTab('alunofull');
+    setRoute({ tab: 'alunofull' });
+    activateTab('alunofull');
+  }
+
+  /** A tela de Alunos avisa quando abre um detalhe (id) ou volta para a lista (null). */
+  function studentRoute(id) {
+    if (tab === 'students') setRoute(id ? { tab: 'students', id } : { tab: 'students' });
+  }
+
+  function monthRoute(comp) {
+    if (tab === 'mensalidades') setRoute({ tab: 'mensalidades', comp }, true);
+  }
+
+  const allowed = (view) => view === 'dashboard' || view === 'students'
+    || (view === 'mensalidades' && MENSALIDADES_PERFIS.includes(perfil)) || (view === 'alunofull' && ALUNOFULL_PERFIS.includes(perfil));
+
+  /** Mostra a tela da URL (depois do login ou no voltar do navegador), sem empilhar nada novo. */
+  function applyRoute(wanted) {
+    const next = allowed(wanted.tab) ? wanted : { tab: 'dashboard' };
+    revealTab(next.tab);
+    route = next;
+    nav.replace(next);
+    if (next.tab === 'students') {
+      if (next.id) students.open(next.id);
+      else if (students.showList) students.showList();
+      else students.activate();
+    } else if (next.tab === 'mensalidades' && next.comp && mensalidades.showMonth) mensalidades.showMonth(next.comp);
+    else activateTab(next.tab);
+  }
+
+  function onPop() {
+    if (!inApp) return;
+    if (closeOverlay()) { nav.push(route); return; } // voltar com janela aberta: só fecha a janela
+    applyRoute(nav.current());
   }
 
   function showLogin(message) {
@@ -82,6 +145,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
 
   function toLogin() {
     generation += 1;
+    inApp = false;
     $('login-reset').hidden = true;
     signedIn = false;
     perfil = '';
@@ -93,7 +157,8 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     setNav(false, false);
     $('tab-mensalidades').hidden = true;
     $('tab-alunofull').hidden = true;
-    showTab('dashboard');
+    revealTab('dashboard');
+    route = { tab: 'dashboard' };
     $('user-line').textContent = '';
     const message = pendingMessage;
     pendingMessage = '';
@@ -131,6 +196,9 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
         $('tab-mensalidades').hidden = !MENSALIDADES_PERFIS.includes(usuario.perfil);
         $('tab-alunofull').hidden = !ALUNOFULL_PERFIS.includes(usuario.perfil);
         show('view-app');
+        inApp = true;
+        const wanted = nav.current();
+        if (wanted.tab !== 'dashboard') applyRoute(wanted);
         const result = await dashboard.load();
         if (mine === generation && !result.ok && AUTH_FAILURES[result.code]) await endSession(AUTH_FAILURES[result.code]);
         return;
@@ -180,6 +248,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     const signedOut = await auth.logout();
     if (!signedOut) pendingMessage = SIGNOUT_FAILED_MESSAGE;
     toLogin();
+    nav.replace({ tab: 'dashboard' }); // a rota de quem saiu não fica para o próximo
   }
 
   /** Chamado pela autenticação logo antes de encerrar por inatividade. */
@@ -275,9 +344,13 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     $('logout').addEventListener('click', onLogout);
     $('session-logout').addEventListener('click', onLogout);
     $('session-retry').addEventListener('click', () => { loadSession(); });
+    nav.onPop(onPop);
     auth.start(handleUser);
     if (typeof window !== 'undefined' && window.__gbBootOk) window.__gbBootOk(); // desarma a tela de erro de carregamento
   }
 
-  return { start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, canRegisterPayment };
+  return {
+    start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, openPackageFor, studentRoute, monthRoute,
+    canRegisterPayment, canRegisterPackage: () => ALUNOFULL_PERFIS.includes(perfil),
+  };
 }

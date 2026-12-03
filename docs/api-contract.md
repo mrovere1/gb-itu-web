@@ -98,6 +98,8 @@ Campos novos na resposta completa: `avisos[]` (problemas de qualidade dos dados)
 `graficos.receitaPrevistaRecebida.meses[]` e, em `detalhes`, as listas `inadimplentes`, `contasAVencer` (`info`: competência, vencimento, valor e, só em
 inadimplentes, telefone) e `receitaRecebida` (data, valor, forma). Valores em reais como número, datas `AAAA-MM-DD`; o portal formata em pt-BR.
 
+`geracaoAutomatica` (só na resposta completa): `null` se o gatilho mensal nunca rodou; senão `{ competencia, data, criadas, valorTotal, resultado: "SUCESSO"|"FALHA" }` da última execução de `gerarCobrancasDoMes` (dia 1, 05h, America/Sao_Paulo).
+
 ## Mensalidades
 
 Perfis: ver = Administrador, Gestor e Financeiro; registrar pagamento, editar vencimento e gerar cobranças = Administrador e Financeiro; cancelar e estornar = Administrador.

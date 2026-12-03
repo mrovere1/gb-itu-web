@@ -208,3 +208,33 @@ test('precisa de atenção: escondido no painel básico e ao sair', async () => 
   assert.equal(dom.$('home-actions').hidden, true);
   assert.equal(dom.$('home-attention').hidden, true);
 });
+
+// ---------- geração automática ----------
+const GER = { competencia: '2026-12', data: '2026-12-01', criadas: 152, valorTotal: 31400, resultado: 'SUCESSO' };
+const comGeracao = (geracaoAutomatica) => ({ ...ADMIN, hoje: '2026-12-03', geracaoAutomatica });
+async function gerPanel(geracao) {
+  const dom = createDom();
+  const opened = [];
+  const dashboard = createDashboard({ doc: dom.doc, api: { call: async () => ok(comGeracao(geracao)) }, openMensalidade: (f) => opened.push(f) });
+  await dashboard.load();
+  return { dom, opened, msg: () => dom.$('home-generation-msg').textContent.replace(/\s/g, ' ') };
+}
+
+test('geração automática do mês: mostra quantidade e valor; sem registro ou de outro mês não aparece', async () => {
+  const p = await gerPanel(GER);
+  assert.equal(p.dom.$('home-generation').hidden, false);
+  assert.equal(p.msg(), 'Cobranças de dezembro geradas automaticamente em 01/12 · 152 cobranças · R$ 31.400,00');
+  assert.equal(p.dom.$('home-generation-run').hidden, true);
+  assert.equal((await gerPanel(null)).dom.$('home-generation').hidden, true);
+  assert.equal((await gerPanel(undefined)).dom.$('home-generation').hidden, true);
+  assert.equal((await gerPanel({ ...GER, competencia: '2026-11' })).dom.$('home-generation').hidden, true);
+});
+
+test('geração automática que falhou: aviso de erro e "Gerar agora" leva ao mês', async () => {
+  const p = await gerPanel({ ...GER, resultado: 'FALHA', criadas: 0, valorTotal: 0 });
+  assert.match(p.msg(), /falhou em 01\/12/);
+  assert.match(p.dom.$('home-generation').className, /card-error/);
+  assert.equal(p.dom.$('home-generation-run').hidden, false);
+  p.dom.click('home-generation-run');
+  assert.deepEqual(p.opened, [{ competencia: '2026-12' }]);
+});

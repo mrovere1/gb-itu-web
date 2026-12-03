@@ -17,7 +17,7 @@ const ORDER = ['status', 'faixa', 'graus', 'idade', 'categoria', 'data_nasciment
   'cpf', 'telefone', 'email', 'contato_emergencia', 'telefone_emergencia', 'restricoes_medicas', 'observacoes', 'updated_at'];
 const WARNINGS = { FAIXA_INCOMPATIVEL_COM_IDADE: 'A faixa cadastrada não combina com a categoria da idade. Confira com o professor.' };
 
-export function createStudents({ doc, api, createForm, onAuthFailure, createTable = null }) {
+export function createStudents({ doc, api, createForm, onAuthFailure, createTable = null, onRoute = () => {} }) {
   const $ = (id) => doc.getElementById(id);
   let loaded = false;      // a lista já foi pedida nesta sessão
   let dirty = false;       // houve cadastro/edição: a lista precisa ser recarregada
@@ -154,9 +154,18 @@ export function createStudents({ doc, api, createForm, onAuthFailure, createTabl
     return loading;
   }
 
+  function showList() {
+    if (!loaded) { activate(); return; }
+    if (loading) return; // a própria lista está a caminho
+    requestId += 1; // um detalhe ainda a caminho não pode reaparecer por cima da lista
+    if (dirty) loadList();
+    else showPart(listPart);
+  }
+
   function backToList() {
     if (dirty) loadList();
     else showPart(listPart);
+    onRoute(null);
   }
 
   // ---------- Tabela configurável ----------
@@ -239,7 +248,7 @@ export function createStudents({ doc, api, createForm, onAuthFailure, createTabl
   }
 
   function openDetail(id) {
-    return request('alunos.obter', [id], (d) => renderDetail(d, null));
+    return request('alunos.obter', [id], (d) => { renderDetail(d, null); onRoute(id); });
   }
 
   // ---------- Formulário ----------
@@ -317,5 +326,5 @@ export function createStudents({ doc, api, createForm, onAuthFailure, createTabl
   $('detail-back').addEventListener('click', backToList);
   $('detail-edit').addEventListener('click', openEdit);
 
-  return { activate, open, reset, openCreate: openCreateFromElsewhere };
+  return { activate, open, reset, showList, openCreate: openCreateFromElsewhere };
 }

@@ -7,7 +7,7 @@ const MAX_RESULTS = 8;
 const DEBOUNCE_MS = 250;
 
 export function createGlobalSearch({
-  doc, api, openStudent = () => {}, openMensalidades = () => {}, hasPay = () => false,
+  doc, api, openStudent = () => {}, openMensalidades = () => {}, hasPay = () => false, openPackage = () => {}, hasPackage = () => false,
   onAuthFailure = () => {}, setTimer = (fn, ms) => globalThis.setTimeout(fn, ms), clearTimer = (id) => globalThis.clearTimeout(id),
 }) {
   const $ = (id) => doc.getElementById(id);
@@ -32,6 +32,7 @@ export function createGlobalSearch({
     selected = -1;
     $('search-results').textContent = '';
     $('search-mens').hidden = true;
+    $('search-pkg').hidden = true;
     $('search-loading').hidden = true;
     $('search-q').removeAttribute('aria-activedescendant');
     setEmpty('');
@@ -73,6 +74,7 @@ export function createGlobalSearch({
     highlight();
     setEmpty(items.length ? '' : 'Nenhum aluno encontrado.');
     $('search-mens').hidden = !(items.length && hasPay());
+    $('search-pkg').hidden = !(items.length && hasPackage());
   }
 
   async function run(termo) {
@@ -114,6 +116,13 @@ export function createGlobalSearch({
     if (!aluno) return;
     close(false);
     openMensalidades({ busca: aluno.nome_completo });
+  }
+
+  function packageSelected() {
+    const aluno = results[selected];
+    if (!aluno) return;
+    close(false);
+    openPackage(aluno.student_id);
   }
 
   function move(delta) {
@@ -165,6 +174,7 @@ export function createGlobalSearch({
   $('search-close').addEventListener('click', () => close(true));
   $('search-backdrop').addEventListener('click', () => close(true));
   $('search-mens').addEventListener('click', paySelected);
+  $('search-pkg').addEventListener('click', packageSelected);
 
   // Atalho e navegação por teclado. Ignora eventos sem key (testes e eventos sintéticos).
   doc.addEventListener('keydown', (e) => {

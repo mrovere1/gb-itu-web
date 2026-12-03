@@ -1,0 +1,14 @@
+{
+  "name": "GB Itu — Sistema Interno",
+  "short_name": "GB Itu",
+  "lang": "pt-BR",
+  "display": "standalone",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "theme_color": "#161616",
+  "background_color": "#f4f4f5",
+  "icons": [
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

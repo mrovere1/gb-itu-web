@@ -232,3 +232,29 @@ test('visão inicial em quadro: abre no quadro mensal e ativa o quadro uma únic
   af.reset();
   assert.equal(dom.$('af-view-grid').getAttribute('aria-pressed'), 'true', 'volta ao quadro no próximo login');
 });
+
+// ---------- pacote direto pela busca ----------
+function pkgSetup(respond = () => ok({ ...DATA(), permissoes: { editar: true } })) {
+  const dom = createDom();
+  const opened = [];
+  const calls = [];
+  const af = createAlunoFull({ doc: dom.doc, api: { call: async (a) => { calls.push(a); return respond(); } }, openPackage: (o) => opened.push(o) });
+  return { dom, opened, calls, af };
+}
+
+test('openPackageFor: carrega a lista e abre o pacote do aluno (com a família)', async () => {
+  const { af, opened, calls } = pkgSetup();
+  await af.openPackageFor('ALU-2');
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].item.student_id, 'ALU-2');
+  assert.equal(opened[0].family.membros.length, 2);
+  af.activate();
+  assert.deepEqual(calls, ['alunofull.listar'], 'não carrega duas vezes');
+});
+
+test('openPackageFor: aluno isento ou sem matrícula ativa não abre o pacote e explica', async () => {
+  const { af, opened, dom } = pkgSetup();
+  await af.openPackageFor('ALU-3');
+  assert.equal(opened.length, 0);
+  assert.match(dom.$('af-notice').textContent, /matrícula ativa e sem isenção/);
+});

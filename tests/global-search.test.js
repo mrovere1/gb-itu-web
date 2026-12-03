@@ -9,7 +9,8 @@ const ALUNOS = [
 ];
 const ok = (itens) => ({ ok: true, data: { itens }, error: null, correlationId: 'c1' });
 
-function setup({ respond = () => ok(ALUNOS), hasPay = true } = {}) {
+function setup({ respond = () => ok(ALUNOS), hasPay = true, hasPackage = false } = {}) {
+  const packaged = [];
   const dom = createDom();
   const calls = [];
   const opened = [];
@@ -22,6 +23,8 @@ function setup({ respond = () => ok(ALUNOS), hasPay = true } = {}) {
     openStudent: (id) => opened.push(id),
     openMensalidades: (f) => paid.push(f),
     hasPay: () => hasPay,
+    openPackage: (id) => packaged.push(id),
+    hasPackage: () => hasPackage,
     onAuthFailure: (code) => auth.push(code),
     setTimer: (fn) => { fn(); return 1; },
     clearTimer: () => {},
@@ -29,7 +32,7 @@ function setup({ respond = () => ok(ALUNOS), hasPay = true } = {}) {
   const key = (event) => (dom.docListeners.keydown || []).forEach((fn) => fn(event));
   const type = (value) => { dom.$('search-q').value = value; dom.$('search-q').listeners.input(); };
   const openAndType = (value) => { key({ key: 'k', ctrlKey: true }); type(value); };
-  return { dom, search, calls, opened, paid, auth, key, type, openAndType };
+  return { dom, search, calls, opened, paid, packaged, auth, key, type, openAndType };
 }
 
 test('Ctrl+K abre a busca, foca o campo e isola o resto da tela', () => {
@@ -126,4 +129,18 @@ test('falha de transporte: mensagem no painel e busca continua aberta', async ()
   assert.equal(dom.$('search').hidden, false);
   assert.equal(dom.$('search-empty').hidden, false);
   assert.match(dom.$('search-empty').textContent, /Sem conexão/);
+});
+
+test('"Registrar pacote deste aluno" só aparece para quem registra pacote e leva o aluno selecionado', async () => {
+  const sem = setup();
+  sem.openAndType('an');
+  await flush();
+  assert.equal(sem.dom.$('search-pkg').hidden, true);
+  const com = setup({ hasPackage: true });
+  com.openAndType('an');
+  await flush();
+  assert.equal(com.dom.$('search-pkg').hidden, false);
+  com.dom.click('search-pkg');
+  assert.deepEqual(com.packaged, ['ALU-1']);
+  assert.equal(com.dom.$('search').hidden, true);
 });

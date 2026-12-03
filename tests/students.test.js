@@ -409,3 +409,31 @@ test('alunos: sem createTable não há alternância; reset volta à lista e limp
   assert.equal(s.tbl().children[1].children.length, 0);
   assert.equal(s.dom.$('students-view-list').getAttribute('aria-pressed'), 'true');
 });
+
+// ---------- rota (botão voltar) ----------
+test('abrir o detalhe e voltar avisam a rota; showList volta para a lista', async () => {
+  const dom = createDom();
+  const fake = createFakeApi();
+  const routes = [];
+  const students = createStudents({ doc: dom.doc, api: fake.api, createForm: createStudentForm, onAuthFailure: () => {}, onRoute: (id) => routes.push(id) });
+  students.activate();
+  await fake.resolve(okEnv(listData(GESTOR)));
+  dom.$('students-list').children[0].children[0].listeners.click();
+  await fake.resolve(okEnv(detailData(bruno(), EDICAO_GESTOR)));
+  assert.deepEqual(routes, ['ALU-1']);
+  dom.click('detail-back');
+  assert.deepEqual(routes, ['ALU-1', null]);
+  dom.$('students-list').children[0].children[0].listeners.click();
+  await fake.resolve(okEnv(detailData(bruno(), EDICAO_GESTOR)));
+  students.showList();
+  assert.equal(dom.$('students-ready').hidden, false);
+  assert.equal(dom.$('student-detail').hidden, true);
+});
+
+test('showList durante o carregamento da lista não descarta a resposta', async () => {
+  const ctx = setup();
+  ctx.students.activate();
+  ctx.students.showList();
+  await ctx.fake.resolve(okEnv(listData(GESTOR)));
+  assert.equal(ctx.dom.$('students-list').children.length, 1);
+});

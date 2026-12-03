@@ -1,9 +1,11 @@
 // Painel inicial. Texto do servidor entra sempre por textContent. Não importa nada: recebe doc e api por injeção.
 
-import { createAdminDashboard } from './dashboard-admin.js?v=8e968a628c';
-import { createMonthSelect } from './month-select.js?v=8e968a628c';
+import { createAdminDashboard } from './dashboard-admin.js?v=7c069578be';
+import { createMonthSelect } from './month-select.js?v=7c069578be';
 
 const PARTS = ['dash-loading', 'dash-error', 'dash-ready'];
+const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MONEY = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export function createDashboard({ doc, api, openStudent = () => {}, openMensalidade = () => {}, openNewStudent = () => {}, download = () => {} }) {
   const $ = (id) => doc.getElementById(id);
@@ -11,6 +13,7 @@ export function createDashboard({ doc, api, openStudent = () => {}, openMensalid
   const admin = createAdminDashboard({ doc, openStudent, openMensalidade, download });
   let competencias = null; // lista de meses (AAAA-MM); só o Administrador escolhe; nos demais perfis fica nula
   const monthSelect = createMonthSelect({ doc, id: 'dash-comp', onChange: (list) => { competencias = list; load(); } });
+  let pendingMonth = '';
   let loadId = 0; // cada carregamento tem um número; só o mais recente (e ainda válido) pode mexer na tela
 
   function show(name) {
@@ -97,6 +100,8 @@ export function createDashboard({ doc, api, openStudent = () => {}, openMensalid
     }
 
     renderAttention(data);
+    renderGeneration(data);
+
     const list = $('status-list');
     list.textContent = '';
     $('empty').hidden = data.totalAlunos > 0;
@@ -116,6 +121,8 @@ export function createDashboard({ doc, api, openStudent = () => {}, openMensalid
   /** Invalida o carregamento em andamento e apaga tudo o que a tela mostrava (troca ou saída de usuário). */
   function reset() {
     loadId += 1;
+    $('home-generation').hidden = true;
+    $('home-generation-msg').textContent = '';
     $('school').textContent = 'Sistema Interno';
     $('env').textContent = '';
     $('env').hidden = true;
@@ -135,6 +142,25 @@ export function createDashboard({ doc, api, openStudent = () => {}, openMensalid
     admin.reset(); // antes de restaurar o quadro básico: a área de trabalho devolve as partes que escondeu
     $('dash-basic').hidden = false;
     show('dash-loading');
+  }
+
+  /** Resultado da geração automática do mês corrente (gatilho do dia 1). API antiga não envia: nada aparece. */
+  function renderGeneration(data) {
+    const box = $('home-generation');
+    const run = data && data.geracaoAutomatica;
+    if (!run || !data.hoje || run.competencia !== String(data.hoje).slice(0, 7)) { box.hidden = true; return; }
+    const mes = MONTH_NAMES[Number(run.competencia.slice(5)) - 1];
+    const dia = String(run.data).slice(8) + '/' + String(run.data).slice(5, 7);
+    const failed = run.resultado !== 'SUCESSO';
+    box.className = failed ? 'card card-error' : 'card';
+    $('home-generation-msg').textContent = failed
+      ? 'A geração automática das cobranças de ' + mes + ' falhou em ' + dia + '.'
+      : 'Cobranças de ' + mes + ' geradas automaticamente em ' + dia + ' · ' + (run.criadas
+        ? run.criadas + (run.criadas === 1 ? ' cobrança' : ' cobranças') + ' · ' + MONEY.format(run.valorTotal)
+        : 'nenhuma cobrança nova');
+    $('home-generation-run').hidden = !failed;
+    pendingMonth = run.competencia;
+    box.hidden = false;
   }
 
   function busy(on) {
@@ -173,6 +199,7 @@ export function createDashboard({ doc, api, openStudent = () => {}, openMensalid
   $('home-new-student').addEventListener('click', () => { openNewStudent(); });
   $('home-pay').addEventListener('click', () => { openMensalidade({ status: 'Pendente' }); });
   $('home-mensalidades').addEventListener('click', () => { openMensalidade({}); });
+  $('home-generation-run').addEventListener('click', () => { openMensalidade({ competencia: pendingMonth }); });
   $('dash-retry').addEventListener('click', () => { load(); });
   $('dash-refresh').addEventListener('click', () => { load(); });
 

@@ -2,9 +2,9 @@
 // Recebe doc e api por injeção; não importa nada. Texto do servidor entra sempre por textContent.
 // A tela só mostra os botões que o servidor permite (`acoes`), mas quem decide é o servidor.
 
-import { deltaChip, deltaInfo, pctChange } from './delta.js?v=8e968a628c';
-import { createMonthSelect } from './month-select.js?v=8e968a628c';
-import { csvCell } from './workspace.js?v=8e968a628c';
+import { deltaChip, deltaInfo, pctChange } from './delta.js?v=7c069578be';
+import { createMonthSelect } from './month-select.js?v=7c069578be';
+import { csvCell } from './workspace.js?v=7c069578be';
 
 const PARTS = ['mens-loading', 'mens-error', 'mens-empty', 'mens-ready'];
 const AUTH_CODES = Object.freeze({ NAO_AUTENTICADO: true, ACESSO_NEGADO: true });
@@ -32,7 +32,7 @@ const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', '
 export const monthLabel = (c) => (/^\d{4}-\d{2}$/.test(c) ? MONTHS[parseInt(c.slice(5), 10) - 1] + '/' + c.slice(2, 4) : String(c));
 const compBR = (c) => (/^\d{4}-\d{2}$/.test(c) ? c.slice(5) + '/' + c.slice(0, 4) : c);
 
-export function createMensalidades({ doc, api, onAuthFailure = () => {}, createTable = null, download = () => {}, notify = () => {} }) {
+export function createMensalidades({ doc, api, onAuthFailure = () => {}, createTable = null, download = () => {}, notify = () => {}, onMonth = () => {} }) {
   const $ = (id) => doc.getElementById(id);
   let loaded = false;
   let requestId = 0;
@@ -116,6 +116,29 @@ export function createMensalidades({ doc, api, onAuthFailure = () => {}, createT
     return b;
   }
 
+  // [chave em acoes, tipo da janela, rótulo, desfaz ou apaga algo?]
+  const SECONDARY = [
+    ['editarVencimento', 'vencimento', 'Vencimento', false], ['estornar', 'estornar', 'Estornar', true], ['cancelar', 'cancelar', 'Cancelar', true],
+    ['cancelarPrevisto', 'cancelarPrevisto', 'Cancelar parcela', true], ['reabrir', 'reabrir', 'Voltar a pendente', false], ['desfazerPacote', 'desfazerPacote', 'Desfazer pacote', true],
+  ];
+
+  /** Ações secundárias ficam atrás de "Mais", longe do botão de pagamento, para não tocar no errado. */
+  function appendMoreMenu(actions, item) {
+    const list = SECONDARY.filter(([flag]) => item.acoes[flag]);
+    if (!list.length) return;
+    const more = el('button', 'secondary mens-more', 'Mais ▾');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    const box = el('div', 'mens-more-box');
+    box.hidden = true;
+    const toggle = (open) => { box.hidden = !open; more.setAttribute('aria-expanded', String(open)); };
+    list.forEach(([, kind, label, danger]) => box.appendChild(actionButton(label, kind, item, danger ? 'secondary danger' : 'secondary')));
+    more.addEventListener('click', () => toggle(box.hidden));
+    box.addEventListener('keydown', (e) => { if (e && e.key === 'Escape' && !box.hidden) { toggle(false); more.focus(); } });
+    actions.appendChild(more);
+    actions.appendChild(box);
+  }
+
   /** Todos os meses pendentes do aluno (não só o filtrado), com atalho para ver cada mês. */
   function pendingBlock(item) {
     const list = Array.isArray(item.pendencias) ? item.pendencias : [];
@@ -159,13 +182,8 @@ export function createMensalidades({ doc, api, onAuthFailure = () => {}, createT
     if (item.vencida) chips.appendChild(el('span', 'chip chip-vencida', 'Vencida'));
     row.appendChild(chips);
     const actions = el('div', 'mens-actions');
-    if (item.acoes.registrar) actions.appendChild(actionButton('Registrar pagamento', 'pagar', item, ''));
-    if (item.acoes.editarVencimento) actions.appendChild(actionButton('Vencimento', 'vencimento', item));
-    if (item.acoes.estornar) actions.appendChild(actionButton('Estornar', 'estornar', item));
-    if (item.acoes.cancelar) actions.appendChild(actionButton('Cancelar', 'cancelar', item));
-    if (item.acoes.cancelarPrevisto) actions.appendChild(actionButton('Cancelar parcela', 'cancelarPrevisto', item));
-    if (item.acoes.reabrir) actions.appendChild(actionButton('Voltar a pendente', 'reabrir', item));
-    if (item.acoes.desfazerPacote) actions.appendChild(actionButton('Desfazer pacote', 'desfazerPacote', item));
+    if (item.acoes.registrar) actions.appendChild(actionButton('Registrar pagamento', 'pagar', item, 'mens-pay'));
+    appendMoreMenu(actions, item);
     row.appendChild(actions);
     li.appendChild(row);
     return li;
@@ -194,6 +212,7 @@ export function createMensalidades({ doc, api, onAuthFailure = () => {}, createT
     d.itens.forEach((i) => list.appendChild(renderRow(i)));
     show(d.itens.length === 0 ? 'mens-empty' : 'mens-ready');
     if (table) table.setRows(d.itens);
+    onMonth(competencias.length === 1 ? competencias[0] : '');
     if (!viewChosen) view = competencias.length > 1 ? 'grid' : 'cards';
     applyView();
   }
@@ -440,6 +459,12 @@ export function createMensalidades({ doc, api, onAuthFailure = () => {}, createT
     return load();
   }
 
+  /** Voltar do navegador: mostra o mês da URL sem recarregar se já é o que está na tela. */
+  function showMonth(comp) {
+    if (loaded && competencias.length === 1 && competencias[0] === comp) return;
+    openWith({ competencia: comp });
+  }
+
   // ---------- Tabela configurável ----------
   // API antiga (sem pendências por mês) ainda funciona: os campos ausentes viram colunas vazias.
   const pendOf = (i) => (Array.isArray(i.pendencias) ? i.pendencias : []);
@@ -675,5 +700,5 @@ export function createMensalidades({ doc, api, onAuthFailure = () => {}, createT
   /** Abre uma das janelas de operação a partir de outra tela (ext: inertId, hoje, opcoes, onDone). */
   function openAction(kind, item, opener, ext) { openDialog(kind, item, opener, ext); }
 
-  return { activate, reset, load, openWith, openAction };
+  return { activate, reset, load, openWith, openAction, showMonth };
 }

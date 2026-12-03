@@ -4,7 +4,7 @@
 // A aba só aparece para o Administrador, mas quem decide é o servidor (nega os demais perfis e valida tudo de novo).
 // Cobranças já geradas não mudam ao editar o valor: o painel avisa que vale para as próximas.
 
-import { monthChoices, fullLabel, todayIso } from './month-select.js?v=8e968a628c';
+import { monthChoices, fullLabel, todayIso } from './month-select.js?v=7c069578be';
 
 const PARTS = ['af-loading', 'af-error', 'af-empty', 'af-ready'];
 const AUTH_CODES = Object.freeze({ NAO_AUTENTICADO: true, ACESSO_NEGADO: true });
@@ -486,6 +486,23 @@ export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTabl
     if (view === 'grid' && quadro.activate) quadro.activate();
   }
 
+  /** Abre o painel de pacote direto de um aluno (atalho da busca). */
+  async function openPackageFor(studentId) {
+    loaded = true;
+    setNotice('');
+    const done = load();
+    if (view === 'grid' && quadro.activate) quadro.activate();
+    await done;
+    if (!data) return;
+    const item = data.alunos.find((a) => a.student_id === studentId);
+    const m = item && item.matricula;
+    if (!item || !canEdit() || !m || m.status !== 'Ativa' || m.tipo_isencao) {
+      setNotice((item ? item.nome + ': ' : '') + 'pacote só para matrícula ativa e sem isenção.');
+      return;
+    }
+    openPackage({ item, opener: null, formas: (data.opcoes && data.opcoes.formas) || [], family: packageFamily(familyOf(item.familia_id)) });
+  }
+
   /** Recarrega a lista e mostra um aviso depois (usado quando o painel de pacote termina). */
   async function refresh(notice) {
     loaded = true;
@@ -546,5 +563,5 @@ export function createAlunoFull({ doc, api, onAuthFailure = () => {}, createTabl
   table = buildTable();
   applyView();
 
-  return { activate, reset, refresh };
+  return { activate, reset, refresh, openPackageFor };
 }
