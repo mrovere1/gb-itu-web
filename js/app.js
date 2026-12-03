@@ -16,9 +16,9 @@ const ACTIVITY_EVENTS = ['keydown', 'pointerdown', 'touchstart', 'scroll'];
 const MENSALIDADES_PERFIS = ['Administrador', 'Gestor', 'Financeiro']; // só a vitrine: o servidor é quem autoriza
 const ALUNOFULL_PERFIS = ['Administrador'];   // só a vitrine: o servidor é quem autoriza
 const PAGAMENTO_PERFIS = ['Administrador', 'Financeiro']; // vitrine da ação rápida; o servidor autoriza
-const TABS = [['dashboard', 'tab-dashboard', 'view-dashboard'], ['students', 'tab-students', 'view-students'], ['mensalidades', 'tab-mensalidades', 'view-mensalidades'], ['alunofull', 'tab-alunofull', 'view-alunofull']];
+const TABS = [['dashboard', 'tab-dashboard', 'view-dashboard'], ['students', 'tab-students', 'view-students'], ['mensalidades', 'tab-mensalidades', 'view-mensalidades'], ['alunofull', 'tab-alunofull', 'view-alunofull'], ['despesas', 'tab-despesas', 'view-despesas']];
 
-export function createApp({ doc, auth, api, dashboard, students, mensalidades = { activate() {}, reset() {}, openWith() {} }, alunofull = { activate() {}, reset() {} }, restoreSession = false,
+export function createApp({ doc, auth, api, dashboard, students, mensalidades = { activate() {}, reset() {}, openWith() {} }, alunofull = { activate() {}, reset() {} }, despesas = { activate() {}, reset() {} }, restoreSession = false,
   nav = { current: () => ({ tab: 'dashboard' }), push() {}, replace() {}, onPop() {} }, closeOverlay = () => false, notify = () => {},
   setTimer = (fn, ms) => globalThis.setTimeout(fn, ms), clearTimer = (id) => globalThis.clearTimeout(id) }) {
   const $ = (id) => doc.getElementById(id);
@@ -77,6 +77,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     if (view === 'students') students.activate();
     if (view === 'mensalidades') mensalidades.activate();
     if (view === 'alunofull') alunofull.activate();
+    if (view === 'despesas') despesas.activate();
   }
 
   function showTab(view) {
@@ -117,6 +118,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
   }
 
   const allowed = (view) => view === 'dashboard' || view === 'students'
+    || (view === 'despesas' && MENSALIDADES_PERFIS.includes(perfil))
     || (view === 'mensalidades' && MENSALIDADES_PERFIS.includes(perfil)) || (view === 'alunofull' && ALUNOFULL_PERFIS.includes(perfil));
 
   /** Mostra a tela da URL (depois do login ou no voltar do navegador), sem empilhar nada novo. */
@@ -130,6 +132,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
       else if (students.showList) students.showList();
       else students.activate();
     } else if (next.tab === 'mensalidades' && next.comp && mensalidades.showMonth) mensalidades.showMonth(next.comp);
+    else if (next.tab === 'despesas' && next.comp && despesas.showMonth) despesas.showMonth(next.comp);
     else if (next.tab === 'alunofull' && alunofull.setView) { alunofull.setView(next.view || 'grid'); activateTab(next.tab); }
     else activateTab(next.tab);
   }
@@ -145,6 +148,10 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
       return;
     }
     applyRoute(nav.current());
+  }
+
+  function expenseMonthRoute(comp) {
+    if (tab === 'despesas') setRoute({ tab: 'despesas', comp }, true);
   }
 
   /** O Financeiro por aluno avisa quando a pessoa troca de visão. */
@@ -181,9 +188,11 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     students.reset();
     mensalidades.reset();
     alunofull.reset();
+    despesas.reset();
     setNav(false, false);
     $('tab-mensalidades').hidden = true;
     $('tab-alunofull').hidden = true;
+    $('tab-despesas').hidden = true;
     revealTab('dashboard');
     route = { tab: 'dashboard' };
     $('user-line').textContent = '';
@@ -222,6 +231,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
         $('user-line').textContent = usuario.nome + ' · ' + usuario.perfil;
         $('tab-mensalidades').hidden = !MENSALIDADES_PERFIS.includes(usuario.perfil);
         $('tab-alunofull').hidden = !ALUNOFULL_PERFIS.includes(usuario.perfil);
+        $('tab-despesas').hidden = !MENSALIDADES_PERFIS.includes(usuario.perfil);
         show('view-app');
         inApp = true;
         const wanted = nav.current();
@@ -365,6 +375,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
     $('tab-students').addEventListener('click', () => showTab('students'));
     $('tab-mensalidades').addEventListener('click', () => showTab('mensalidades'));
     $('tab-alunofull').addEventListener('click', () => showTab('alunofull'));
+    $('tab-despesas').addEventListener('click', () => showTab('despesas'));
     $('nav-toggle').addEventListener('click', () => setNav($('sidebar').getAttribute('data-open') !== 'true', true));
     $('sidebar-backdrop').addEventListener('click', () => setNav(false, true));
     doc.addEventListener('keydown', (e) => { if (e && e.key === 'Escape' && $('sidebar').getAttribute('data-open') === 'true') setNav(false, true); });
@@ -378,7 +389,7 @@ export function createApp({ doc, auth, api, dashboard, students, mensalidades = 
   }
 
   return {
-    start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, openPackageFor, studentRoute, monthRoute, viewRoute,
+    start, onIdle, onSignOutFailed, onAuthFailure, openStudent, openMensalidade, openNewStudent, openPackageFor, studentRoute, monthRoute, viewRoute, expenseMonthRoute,
     canRegisterPayment, canRegisterPackage: () => ALUNOFULL_PERFIS.includes(perfil),
   };
 }

@@ -1,9 +1,9 @@
 // Visão completa do painel (Administrador, Gestor e Financeiro): cartões, gráficos, aniversariantes e área de trabalho.
 // Texto do servidor entra sempre por textContent. Recebe doc e callbacks por injeção; não chama a rede.
-import { renderRevenueCard } from './revenue-chart.js?v=b931959955';
-import { fullLabel } from './month-select.js?v=b931959955';
-import { createWorkspace } from './workspace.js?v=b931959955';
-import { deltaChip, deltaInfo } from './delta.js?v=b931959955';
+import { renderRevenueCard } from './revenue-chart.js?v=fcba4e0de1';
+import { fullLabel } from './month-select.js?v=fcba4e0de1';
+import { createWorkspace } from './workspace.js?v=fcba4e0de1';
+import { deltaChip, deltaInfo } from './delta.js?v=fcba4e0de1';
 
 const NUMBER = new Intl.NumberFormat('pt-BR');
 const MONEY = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });

@@ -559,3 +559,11 @@ button.qd-vazio:hover { background: var(--tint); }
   .qd-table th, .qd-table td { padding-left: 4px; padding-right: 4px; }
   .qd-table .qd-cell { min-width: 58px; min-height: 40px; padding-left: 3px; padding-right: 3px; font-size: .7rem; }
 }
+
+/* ---------- Despesas ---------- */
+.exp-title { font-size: 1rem; margin: 20px 0 8px; }
+.exp-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.exp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; margin: 0; padding: 12px 14px; }
+.exp-main { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.exp-actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: space-between; }
+.exp-actions .danger { color: var(--red-dark); border-color: var(--red-dark); margin-left: auto; }

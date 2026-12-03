@@ -8,10 +8,10 @@
     <link rel="apple-touch-icon" href="img/icone-180.png">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
     <title>GB ITU — Sistema Interno</title>
-    <link rel="icon" href="img/icone.png?v=b931959955" type="image/png">
-    <link rel="stylesheet" href="css/app.css?v=b931959955">
-    <script src="js/framebust.js?v=b931959955"></script>
-    <script src="js/boot-guard.js?v=b931959955"></script>
+    <link rel="icon" href="img/icone.png?v=fcba4e0de1" type="image/png">
+    <link rel="stylesheet" href="css/app.css?v=fcba4e0de1">
+    <script src="js/framebust.js?v=fcba4e0de1"></script>
+    <script src="js/boot-guard.js?v=fcba4e0de1"></script>
   </head>
   <body>
     <div id="view-boot" class="center" role="status" aria-live="polite" hidden>
@@ -28,7 +28,7 @@
 
     <div id="view-login" class="center">
       <section class="card login">
-        <img class="logo" src="img/logo.jpg?v=b931959955" alt="Gracie Barra Itu, Jiu-Jitsu e Defesa Pessoal" width="560" height="518">
+        <img class="logo" src="img/logo.jpg?v=fcba4e0de1" alt="Gracie Barra Itu, Jiu-Jitsu e Defesa Pessoal" width="560" height="518">
         <h1>Sistema interno</h1>
         <p class="muted">Entre com seu e-mail e senha.</p>
         <form id="login-form" novalidate>
@@ -89,7 +89,7 @@
       <div class="shell">
         <aside id="sidebar" class="sidebar" data-open="false">
           <div class="side-brand">
-            <img class="brand" src="img/icone.png?v=b931959955" alt="" width="256" height="191">
+            <img class="brand" src="img/icone.png?v=fcba4e0de1" alt="" width="256" height="191">
             <div class="side-title">
               <h1 id="school">Sistema Interno</h1>
               <span id="env" class="badge" hidden></span>
@@ -104,7 +104,8 @@
             <button id="tab-dashboard" type="button" class="tab" aria-current="page"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Início</span></button>
             <button id="tab-students" type="button" class="tab"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8"/><path d="M18 14.3c2.2.6 3.5 2.6 3.5 5.7"/></svg><span>Alunos</span></button>
             <button id="tab-mensalidades" type="button" class="tab" hidden><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg><span>Mensalidades</span></button>
-            <button id="tab-alunofull" type="button" class="tab" hidden><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-1.5A5.5 5.5 0 0110.5 14h3a5.5 5.5 0 015.5 5.5V21"/><path d="M3 21h18"/></svg><span>Financeiro por aluno</span></button>
+            <button id="tab-despesas" type="button" class="tab" hidden><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Despesas</span></button>
+              <button id="tab-alunofull" type="button" class="tab" hidden><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-1.5A5.5 5.5 0 0110.5 14h3a5.5 5.5 0 015.5 5.5V21"/><path d="M3 21h18"/></svg><span>Financeiro por aluno</span></button>
           </nav>
           <div class="side-user">
             <span id="user-line" class="user-line"></span>
@@ -116,7 +117,7 @@
         <div class="content">
           <header class="topbar">
             <button id="nav-toggle" type="button" class="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-            <img class="brand" src="img/icone.png?v=b931959955" alt="" width="256" height="191">
+            <img class="brand" src="img/icone.png?v=fcba4e0de1" alt="" width="256" height="191">
             <span class="topbar-name">GB Itu</span>
             <button id="open-search-top" type="button" class="nav-toggle" aria-label="Buscar aluno, CPF ou telefone" aria-keyshortcuts="Control+K"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
           </header>
@@ -348,7 +349,99 @@
 
       </div>
 
-      <div id="view-alunofull" hidden>
+      <div id="view-despesas" hidden>
+          <div id="exp-inner">
+            <div class="card filters">
+              <div class="field"><label for="exp-comp">Mês</label><select id="exp-comp"></select></div>
+              <button id="exp-new" type="button" hidden>+ Nova despesa</button>
+              <button id="exp-gen" type="button" class="secondary" hidden>Gerar contas fixas do mês</button>
+              <button id="exp-refresh" type="button" class="secondary">Atualizar</button>
+              <button id="exp-csv" type="button" class="btn-soft">Exportar CSV</button>
+            </div>
+            <p id="exp-notice" class="success" role="status" hidden></p>
+            <section id="exp-loading" class="card" role="status" aria-live="polite" hidden><p>Carregando despesas…</p></section>
+            <section id="exp-error" class="card card-error" role="alert" hidden>
+              <p id="exp-error-msg"></p>
+              <p id="exp-error-ref" class="muted"></p>
+              <button id="exp-retry" type="button">Tentar novamente</button>
+            </section>
+            <div id="exp-ready" hidden>
+              <p id="exp-aviso" class="card notice" hidden></p>
+              <div id="exp-totals" class="total-grid" aria-label="Totais do mês"></div>
+              <h2 class="exp-title">A pagar</h2>
+              <p id="exp-pending-empty" class="muted" hidden>Nada a pagar neste mês.</p>
+              <ul id="exp-pending" class="exp-list"></ul>
+              <h2 class="exp-title">Pagas</h2>
+              <p id="exp-paid-empty" class="muted" hidden>Nenhuma despesa paga neste mês.</p>
+              <ul id="exp-paid" class="exp-list"></ul>
+              <h2 class="exp-title">Pagas por categoria</h2>
+              <ul id="exp-cats" class="exp-list"></ul>
+              <h2 class="exp-title">Contas fixas</h2>
+              <button id="exp-fixed-new" type="button" class="secondary" hidden>+ Conta fixa</button>
+              <ul id="exp-fixed" class="exp-list"></ul>
+            </div>
+          </div>
+          <div id="exp-dialog" class="drawer" hidden>
+            <div id="exp-dialog-backdrop" class="drawer-backdrop"></div>
+            <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="exp-dialog-title">
+              <h3 id="exp-dialog-title"></h3>
+              <p id="exp-dialog-info" class="muted"></p>
+              <div id="exp-dialog-error" class="form-error" role="alert" tabindex="-1" hidden></div>
+              <form id="exp-form" novalidate>
+                <div id="exp-f-situacao-box" class="field">
+                  <label for="exp-f-situacao">Situação</label>
+                  <select id="exp-f-situacao"></select>
+                </div>
+                <div id="exp-f-categoria-box" class="field">
+                  <label for="exp-f-categoria">Categoria</label>
+                  <select id="exp-f-categoria"></select>
+                </div>
+                <div id="exp-f-descricao-box" class="field">
+                  <label for="exp-f-descricao">Descrição</label>
+                  <input id="exp-f-descricao" autocomplete="off" maxlength="120">
+                </div>
+                <div id="exp-f-fornecedor-box" class="field">
+                  <label for="exp-f-fornecedor">Fornecedor (opcional)</label>
+                  <input id="exp-f-fornecedor" autocomplete="off" maxlength="80">
+                </div>
+                <div id="exp-f-valor-box" class="field">
+                  <label for="exp-f-valor">Valor (R$)</label>
+                  <input id="exp-f-valor" autocomplete="off" inputmode="decimal" maxlength="14">
+                </div>
+                <div id="exp-f-data-box" class="field">
+                  <label id="exp-f-data-label" for="exp-f-data">Data</label>
+                  <input id="exp-f-data" autocomplete="off" type="date" min="2020-01-01">
+                </div>
+                <div id="exp-f-forma-box" class="field">
+                  <label for="exp-f-forma">Forma de pagamento</label>
+                  <select id="exp-f-forma"></select>
+                </div>
+                <div id="exp-f-dia-box" class="field">
+                  <label for="exp-f-dia">Dia do vencimento (1 a 31)</label>
+                  <input id="exp-f-dia" autocomplete="off" type="number" min="1" max="31" inputmode="numeric">
+                </div>
+                <div id="exp-f-status-box" class="field">
+                  <label for="exp-f-status">Situação da conta</label>
+                  <select id="exp-f-status"></select>
+                </div>
+                <div id="exp-f-observacao-box" class="field">
+                  <label for="exp-f-observacao">Observação (opcional)</label>
+                  <input id="exp-f-observacao" autocomplete="off" maxlength="200">
+                </div>
+                <div id="exp-f-motivo-box" class="field">
+                  <label for="exp-f-motivo">Motivo (obrigatório)</label>
+                  <input id="exp-f-motivo" autocomplete="off" maxlength="200">
+                </div>
+                <div class="form-actions">
+                  <button id="exp-save" type="submit">Salvar</button>
+                  <button id="exp-cancel" type="button" class="secondary">Voltar</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div id="view-alunofull" hidden>
         <div id="af-inner">
         <div class="af-toolbar">
           <div id="af-q-box" class="field af-search">
@@ -815,6 +908,6 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="js/main.js?v=b931959955"></script>
+    <script type="module" src="js/main.js?v=fcba4e0de1"></script>
   </body>
 </html>

@@ -1,22 +1,23 @@
 // Liga as peças ao navegador. Único arquivo (com api.js) que menciona fetch.
-import { CONFIG } from './config.js?v=b931959955';
-import { loadFirebase } from './firebase.js?v=b931959955';
-import { createApi } from './api.js?v=b931959955';
-import { createAuth } from './auth.js?v=b931959955';
-import { createDashboard } from './dashboard.js?v=b931959955';
-import { createStudentForm } from './student-form.js?v=b931959955';
-import { createStudents } from './students.js?v=b931959955';
-import { createMensalidades } from './mensalidades.js?v=b931959955';
-import { createAlunoFull } from './alunofull.js?v=b931959955';
-import { createPacote } from './pacote.js?v=b931959955';
-import { createQuadro } from './quadro.js?v=b931959955';
-import { createDataTable } from './data-table.js?v=b931959955';
-import { createToast } from './toast.js?v=b931959955';
-import { createGlobalSearch } from './global-search.js?v=b931959955';
-import { createLayers } from './layers.js?v=b931959955';
-import { createNav } from './router.js?v=b931959955';
-import { wireDisclosure } from './disclosure.js?v=b931959955';
-import { createApp } from './app.js?v=b931959955';
+import { CONFIG } from './config.js?v=fcba4e0de1';
+import { loadFirebase } from './firebase.js?v=fcba4e0de1';
+import { createApi } from './api.js?v=fcba4e0de1';
+import { createAuth } from './auth.js?v=fcba4e0de1';
+import { createDashboard } from './dashboard.js?v=fcba4e0de1';
+import { createStudentForm } from './student-form.js?v=fcba4e0de1';
+import { createStudents } from './students.js?v=fcba4e0de1';
+import { createMensalidades } from './mensalidades.js?v=fcba4e0de1';
+import { createAlunoFull } from './alunofull.js?v=fcba4e0de1';
+import { createPacote } from './pacote.js?v=fcba4e0de1';
+import { createQuadro } from './quadro.js?v=fcba4e0de1';
+import { createDataTable } from './data-table.js?v=fcba4e0de1';
+import { createToast } from './toast.js?v=fcba4e0de1';
+import { createGlobalSearch } from './global-search.js?v=fcba4e0de1';
+import { createDespesas } from './despesas.js?v=fcba4e0de1';
+import { createLayers } from './layers.js?v=fcba4e0de1';
+import { createNav } from './router.js?v=fcba4e0de1';
+import { wireDisclosure } from './disclosure.js?v=fcba4e0de1';
+import { createApp } from './app.js?v=fcba4e0de1';
 
 const firebase = loadFirebase(CONFIG.firebase);
 let app = null;
@@ -140,12 +141,21 @@ alunofull = createAlunoFull({
 });
 // Voltar do navegador com algo aberto: fecha em vez de trocar de tela.
 const layers = createLayers(document, () => document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' })), [
-  ['sidebar-backdrop', 'sidebar-backdrop'], ['search'], ['mens-dialog'], ['mens-cell'], ['af-dialog'], ['pk-dialog'], ['qd-cell'],
+  ['sidebar-backdrop', 'sidebar-backdrop'], ['search'], ['mens-dialog'], ['mens-cell'], ['af-dialog'], ['pk-dialog'], ['qd-cell'], ['exp-dialog'],
   ['dash-comp-panel', 'dash-comp-cancel'], ['mens-comp-panel', 'mens-comp-cancel'], ['qd-comp-panel', 'qd-comp-cancel'],
   ['student-form-section', 'form-cancel'], ['ws', 'ws-back'],
 ]);
 wireDisclosure(document, [['mens-more-toggle', ['mens-more-opts']], ['mens-totals-toggle', ['mens-totals']], ['qd-extras-toggle', ['qd-extras', 'qd-legend']]]);
+const despesas = createDespesas({
+  doc: document,
+  api,
+  onAuthFailure: (code) => app.onAuthFailure(code),
+  notify,
+  onMonth: (comp) => app.expenseMonthRoute(comp),
+  download,
+});
 app = createApp({
+  despesas,
   doc: document,
   auth,
   api,

@@ -37,6 +37,12 @@ HTTP 200 sempre. Envelope: `{ "ok": true|false, "data": ..., "error": { "code", 
 | `mensalidades.estornar` | `[paymentId, { motivo }]` | `mensalidades:cancelar` |
 | `mensalidades.previaGerar` | `[{ competencia }]` | `mensalidades:registrar` |
 | `mensalidades.gerar` | `[{ competencia }]` | `mensalidades:registrar` |
+| `despesas.listar` | `[{ competencia? }]` | `despesas:ver` (Administrador, Gestor, Financeiro) |
+| `despesas.lancar` | `[{ situacao: "paga"\|"prevista", categoria, descricao, fornecedor?, valor, data, forma?, observacao? }]` | `despesas:registrar` (Administrador, Financeiro) |
+| `despesas.pagar` | `[expenseId, { valor, data, forma }]` | `despesas:registrar` |
+| `despesas.cancelar` | `[expenseId, { motivo }]` | `despesas:cancelar` (Administrador) |
+| `despesas.salvarFixa` | `[{ fixed_id?, categoria, descricao, fornecedor?, dia_vencimento, valor, status }]` | `despesas:registrar` |
+| `despesas.gerarFixas` | `[{ competencia }]` (mês atual ou próximo) | `despesas:registrar` |
 | `alunos.listar` | `[params]` | `alunos:listar` |
 | `alunos.obter` | `[studentId]` | `alunos:listar` |
 | `alunos.criar` | `[payload]` | `alunos:criar` |
@@ -123,3 +129,7 @@ Cada cartão com lista (`detalhes`) abre a sua área de trabalho em tela larga: 
 - `alunofull.quadro` `[{ competencias? }]` (só leitura): quadro aluno × mês do Aluno Full; cada célula traz as ações permitidas. `mensalidades.lancar` `[studentId, { competencia, valor, vencimento }]`: cria a cobrança Pendente de um mês sem registro. Contrato completo no repositório `gb-itu`.
 - `pacotes.cancelarPrevisto` `[paymentId, { motivo }]`: cancela parcela `Previsto`. O item de `mensalidades.listar` traz `acoes.cancelarPrevisto`.
 - `alunofull.listar` traz `opcoes.formas` (formas de pagamento aceitas).
+
+## Despesas
+
+`despesas.listar` devolve `{ competencia, competencias[], hoje, aPagar[], pagas[], porCategoria[], totais: { pagas, aPagar, receita, resultado }, fixas[], aviso, opcoes: { categorias, formas }, permissoes: { registrar, cancelar } }`. Item: `{ expense_id, competencia, categoria, descricao, fornecedor, vencimento, data_pagamento, valor, forma, status, observacao, vencida }`. `aPagar` inclui atrasadas de meses anteriores. `resultado` = pagamentos confirmados no mês − despesas pagas no mês. Sem a aba `Despesas` preparada: `SCHEMA_INVALIDO`.

@@ -2,9 +2,9 @@
 // Recebe doc e api por injeção; não importa nada. Texto do servidor entra sempre por textContent.
 // A tela só mostra os botões que o servidor permite (`acoes`), mas quem decide é o servidor.
 
-import { deltaChip, deltaInfo, pctChange } from './delta.js?v=b931959955';
-import { createMonthSelect } from './month-select.js?v=b931959955';
-import { csvCell } from './workspace.js?v=b931959955';
+import { deltaChip, deltaInfo, pctChange } from './delta.js?v=fcba4e0de1';
+import { createMonthSelect } from './month-select.js?v=fcba4e0de1';
+import { csvCell } from './workspace.js?v=fcba4e0de1';
 
 const PARTS = ['mens-loading', 'mens-error', 'mens-empty', 'mens-ready'];
 const AUTH_CODES = Object.freeze({ NAO_AUTENTICADO: true, ACESSO_NEGADO: true });
